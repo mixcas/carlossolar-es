@@ -7,15 +7,27 @@
        the site chrome stays English. */ -}}
 {{- $siteTitle := site.Title -}}
 {{- $lang := .Params.lang | default "en" -}}
+{{- /* Open Graph locales are language_TERRITORY, unlike html lang. */ -}}
+{{- $ogLocale := "en_US" -}}
+{{- if eq $lang "es" }}{{ $ogLocale = "es_ES" }}{{ end -}}
 {{- $pageTitle := $siteTitle -}}
 {{- if not .IsHome -}}
-  {{- if and (eq .Kind "section") (eq .Section "log") -}}
+  {{- if and (eq .Kind "section") (partial "functions/is-log.html" .) -}}
     {{- with .Title }}{{ $pageTitle = . }}{{ end -}}
   {{- else -}}
     {{- with .Title -}}
       {{- if ne . $siteTitle }}{{ $pageTitle = printf "%s — %s" . $siteTitle }}{{ end -}}
     {{- end -}}
   {{- end -}}
+{{- end -}}
+
+{{- /* Canonical URL. Paginated log pages must point at themselves
+       (/log/page/2/), not at the section root. .Paginator is only touched for
+       the log section (and list.html has already initialized it), so home and
+       taxonomy pages never start emitting /page/N/ output. */ -}}
+{{- $canonical := .Permalink -}}
+{{- if and (eq .Kind "section") (partial "functions/is-log.html" .) (gt .Paginator.PageNumber 1) -}}
+  {{- $canonical = .Paginator.URL | absURL -}}
 {{- end -}}
 
 {{- /* Meta/OG description: front matter description, then the first body
@@ -44,19 +56,19 @@
     {{- /* The log is hidden until it has at least one published post. This is
            a section-level conditional so the state self-heals; extend here for
            per-page robots rules. */}}
-    {{- if and (eq .Kind "section") (eq .Section "log") (not (where .RegularPages "Draft" "ne" true)) }}
+    {{- if and (eq .Kind "section") (partial "functions/is-log.html" .) (not (partial "functions/has-published-log-posts.html" .)) }}
     <meta name="robots" content="noindex" />
     {{- end }}
 
-    <link rel="canonical" href="{{ .Permalink }}" />
+    <link rel="canonical" href="{{ $canonical }}" />
 
     {{- /* Open Graph. Article metadata only for posts; no fallback image. */}}
     <meta property="og:site_name" content="{{ $siteTitle }}" />
-    <meta property="og:title" content="{{ if .IsHome }}{{ $siteTitle }}{{ else }}{{ .Title | default $siteTitle }}{{ end }}" />
+    <meta property="og:title" content="{{ $pageTitle }}" />
     <meta property="og:description" content="{{ $description }}" />
     <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}" />
-    <meta property="og:url" content="{{ .Permalink }}" />
-    <meta property="og:locale" content="{{ $lang }}" />
+    <meta property="og:url" content="{{ $canonical }}" />
+    <meta property="og:locale" content="{{ $ogLocale }}" />
     {{- if .IsPage }}
     <meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}" />
     {{- end }}
@@ -69,7 +81,7 @@
     {{- with .OutputFormats.Get "RSS" }}
     <link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ $siteTitle }}" />
     {{- end }}
-    {{- else if eq .Section "log" }}
+    {{- else if partial "functions/is-log.html" . }}
     {{- $log := site.GetPage "/log" }}
     {{- with $log.OutputFormats.Get "RSS" }}
     <link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ $log.Title }}" />

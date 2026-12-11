@@ -1,9 +1,9 @@
-{{- /* Log section archive: newest first, ten entries per page. The section
-       masthead (partials/masthead.html) is the page heading, so no extra
-       heading and no intro copy is rendered here. */ -}}
-{{- $paginator := .Paginate .RegularPages 10 -}}
+{{- /* Log section archive: newest first, pager size from [pagination] in
+       config.toml. The section masthead (partials/masthead.html) is the page
+       heading, so no extra heading and no intro copy is rendered here. */ -}}
+{{- $paginator := .Paginate .RegularPages -}}
 {{ partial "head.html" . }}
-<main class="posts section log-index">
+<main class="posts section">
   <ul class="posts log-list">
     {{- range $paginator.Pages }}
     <li>

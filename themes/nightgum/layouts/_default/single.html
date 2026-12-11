@@ -2,22 +2,24 @@
 <main class="single section">
   <article class="post">
     <h1><a href="{{ .RelPermalink }}" title="{{ .Title }}">{{ .Title }}</a>. <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "02.01.2006" }}</time></h1>
-    {{- /* Optional cover. Pages CMS writes root-relative paths (/images/…). */}}
+    {{- /* Optional cover. Pages CMS writes root-relative paths (/images/…);
+           absURL keeps the visible image and og:image on the same absolute
+           URL. */}}
     {{- with .Params.cover }}
     <figure class="post-cover">
-      <img src="{{ . }}" alt="{{ $.Title }}" loading="lazy" />
+      <img src="{{ . | absURL }}" alt="{{ $.Title }}" loading="lazy" />
     </figure>
     {{- end }}
     <div class="post-body content">
       {{ .Content }}
     </div>
-    {{- /* Date-ordered navigation: Prev is newer, Next is older in Hugo's
-           default (newest-first) section order. Hide the whole area when the
-           post is alone. */}}
-    {{- $newer := .PrevInSection }}
-    {{- $older := .NextInSection }}
+    {{- /* Date-ordered navigation. Hugo orders section pages newest first, so
+           .NextInSection is the newer post and .PrevInSection is the older
+           one. Hide the whole area when the post is alone. */}}
+    {{- $newer := .NextInSection }}
+    {{- $older := .PrevInSection }}
     {{- if or $newer $older }}
-    <nav class="post-nav" aria-label="Log entries">
+    <nav class="post-nav" aria-label="Post navigation">
       {{- with $newer }}
       <a class="newer" href="{{ .RelPermalink }}">← Newer</a>
       {{- end }}

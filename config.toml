@@ -6,6 +6,10 @@ theme = "nightgum"
   description = "웹 프론트엔드 소프트웨어 엔지니어"
   author.name = "Carlos Solares"
 
+# Log archive pagination: ten entries per page (/log/page/2/, …).
+[pagination]
+  pagerSize = 10
+
 # Syntax highlighting. Class-based Chroma markup so style.css can tune the
 # tokens to the site's black/orange palette instead of relying on a stock theme.
 [markup.highlight]

@@ -14,7 +14,9 @@ if ! git symbolic-ref -q HEAD >/dev/null; then
   exit 1
 fi
 
-if [ ! -d public/.git ]; then
+# In a submodule public/.git is a file (a gitfile), not a directory, so ask
+# Git whether the path is a working tree instead of testing for a directory.
+if ! git -C public rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   echo "error: public/ is not an initialized submodule; run 'git submodule update --init public'" >&2
   exit 1
 fi

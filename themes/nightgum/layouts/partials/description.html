@@ -16,8 +16,7 @@
   {{- /* Entry point to the log. Hidden until the section has at least one
          published post, so the only committed draft leaves the bio untouched;
          it appears on its own when the first post is published. */}}
-  {{- $publishedLogPosts := where (where site.RegularPages "Section" "log") "Draft" "ne" true }}
-  {{- with $publishedLogPosts }}
+  {{- if partial "functions/has-published-log-posts.html" . }}
   <p>
     I try to keep a <a href="{{ "/log/" | relURL }}">log</a> but life is
     sometimes tough.

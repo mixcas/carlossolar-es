@@ -1,0 +1,3 @@
+{{- /* True when the log has at least one non-draft page. Site-wide by design:
+       the log index, home bio, metadata and sitemap must agree on the state. */ -}}
+{{- return (gt (len (where (where site.RegularPages "Section" "log") "Draft" "ne" true)) 0) -}}

@@ -50,6 +50,10 @@ summary {
   --color-black: #060404;
   --color-white: #ffffff;
   --color-orange: #ff8c00;
+  /* Reused prose surfaces/ink so the rules below stay in sync. */
+  --color-prose-surface: #0f0b09;
+  --color-prose-ink: #e8ded4;
+  --color-rule: #3a281c;
 }
 
 /* Fonts */
@@ -81,8 +85,8 @@ pre {
   overflow-x: auto;
   font-size: 0.75em;
   line-height: 1.5;
-  color: #e8ded4;
-  background: #0f0b09;
+  color: var(--color-prose-ink);
+  background: var(--color-prose-surface);
   border: 1px solid #2a1a10;
   border-left: 3px solid var(--color-orange);
   border-radius: 2px;
@@ -146,15 +150,18 @@ ul.posts {
   font-size: 0.85em;
 }
 
-.pagination a {
+.pagination a,
+.post-nav a {
   color: var(--color-yellow);
 }
 
-.pagination a:hover {
+.pagination a:hover,
+.post-nav a:hover {
   color: var(--color-orange);
 }
 
-.pagination .older {
+.pagination .older,
+.post-nav .older {
   margin-left: auto;
 }
 
@@ -275,7 +282,7 @@ ul.posts {
 .post-body td {
   padding: 0.4em 0.7em;
   text-align: left;
-  border: 1px solid #3a281c;
+  border: 1px solid var(--color-rule);
 }
 
 .post-body th {
@@ -295,7 +302,7 @@ ul.posts {
   max-width: 720px;
   margin: 2em 0;
   border: 0;
-  border-top: 1px solid #3a281c;
+  border-top: 1px solid var(--color-rule);
 }
 
 /* Prev/next area: date-ordered, rendered only when a neighbour exists. */
@@ -307,24 +314,12 @@ ul.posts {
   font-size: 0.85em;
 }
 
-.post-nav a {
-  color: var(--color-yellow);
-}
-
-.post-nav a:hover {
-  color: var(--color-orange);
-}
-
-.post-nav .older {
-  margin-left: auto;
-}
-
 /* CHROMA */
 /* Class-based highlighting (config.toml: noClasses = false). Warm tokens on a
    near-black surface, kept close to the site's orange/yellow accents. */
 .chroma {
-  color: #e8ded4;
-  background-color: #0f0b09;
+  color: var(--color-prose-ink);
+  background-color: var(--color-prose-surface);
 }
 
 .chroma .c,
