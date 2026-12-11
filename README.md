@@ -3,12 +3,10 @@
 Personal site of Carlos Solares — a Hugo static site deployed to GitHub Pages at
 https://carlossolar.es/.
 
-> **Status:** Builds cleanly on Hugo v0.167.0 and deploys to GitHub Pages via the `public/`
-> submodule (`mixcas/mixcas.github.io`). The theme is committed in-repo, and since commit
-> `bd33ab5` the committed output is **reproducible** — a fresh `hugo` build matches `public/`
-> byte-for-byte, so `./deploy.sh` no longer destroys anything. One caveat on fresh clones:
-> `public/` is checked out detached, which makes `deploy.sh` silently push nothing — see
-> [Known issues](#known-issues--gotchas).
+> **Status:** Builds cleanly on Hugo v0.167.0. Every push to `main` is built by GitHub Actions
+> and published to `mixcas/mixcas.github.io`; `./deploy.sh` remains as a manual or offline
+> fallback. The theme is committed in-repo, and the committed output is **reproducible** — a fresh
+> `hugo` build matches `public/` byte-for-byte.
 
 ## Stack
 
@@ -21,18 +19,21 @@ https://carlossolar.es/.
 | Build output | `public/` — a git submodule pointing at `mixcas/mixcas.github.io` |
 | Hosting | GitHub Pages (serves `mixcas.github.io`) |
 | DNS / CDN | Cloudflare in front of GitHub Pages (`CNAME` file contains `carlossolar.es`) |
-| Deploy | `deploy.sh` — build, then commit and push the `public` submodule |
+| Deploy | GitHub Actions on push to `main` (primary); `deploy.sh` for manual/offline runs (fallback) |
 
 ## Repository layout
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       └── deploy.yml  # build + publish to mixcas.github.io on push to main
 ├── .gitignore          # ignores .hugo_build.lock and resources/
 ├── .gitmodules         # submodule definition (public only)
 ├── archetypes/
 │   └── default.md      # TOML front matter template used by `hugo new`
 ├── config.toml         # site config (baseurl, locale, title, theme, [params])
-├── deploy.sh           # build + commit + push the public/ submodule
+├── deploy.sh           # manual fallback: build + commit + push the public/ submodule
 ├── public/             # SUBMODULE → mixcas/mixcas.github.io (the published site)
 └── themes/
     └── nightgum/       # the theme, tracked directly in this repo
@@ -68,18 +69,23 @@ Theme files (`themes/nightgum/`):
 
 ```mermaid
 graph LR
-  A[config.toml + themes/nightgum] --> B[hugo]
-  B --> C[public/ submodule working tree]
-  C --> D[git commit && git push]
-  D --> E[mixcas/mixcas.github.io]
+  A[push to main] --> B[GitHub Actions]
+  B --> C[hugo → temp dir]
+  C --> D[rsync into a clone of mixcas/mixcas.github.io]
+  D --> E[commit + push main]
   E --> F[GitHub Pages]
   F --> G[Cloudflare]
   G --> H[carlossolar.es]
+  M[./deploy.sh] -. manual fallback .-> C
 ```
 
-- Hugo writes the built site **directly into the `public/` submodule's working tree**
-  (`publishDir` defaults to `public`), so a plain `hugo` or `hugo server` mutates a tracked
-  submodule. Pass `--destination` (or `-d`) to build somewhere else.
+- Pushing to `main` runs `.github/workflows/deploy.yml`: it builds into a temporary directory,
+  rsyncs the output into a fresh clone of `mixcas/mixcas.github.io`, commits only if something
+  changed, and pushes `main`. A failed build publishes nothing.
+- Hugo writes the built site **directly into the `public/` submodule's working tree** when run
+  without `--destination` (`publishDir` defaults to `public`), so a plain `hugo` or `hugo server`
+  mutates a tracked submodule. Pass `--destination` (or `-d`) to build somewhere else;
+  `deploy.sh` does this for you.
 - `themes/nightgum` is now a normal directory in this repo: edit templates and stylesheets here,
   in place. No submodule pointer to bump.
 - The output committed in `public/` now **matches** this repo's build output (verified by a
@@ -89,7 +95,9 @@ graph LR
 
 - **Hugo v0.158.0 or newer** (`site.Language.Locale` and the `locale` config key require it).
   Verified working with the current `brew` release, **v0.167.0**.
-- Git, with SSH access to `mixcas/carlossolar-es` and `mixcas/mixcas.github.io`.
+- Git, with SSH access to `mixcas/carlossolar-es` and `mixcas/mixcas.github.io` for manual
+  deploys; the Actions deploy instead needs the `DEPLOY_TOKEN` repository secret (see
+  [Deploy](#deploy)).
 - Docker, if using the container route (optional).
 
 ## Getting started
@@ -101,7 +109,8 @@ git submodule update --init public    # only needed to build into/publish via pu
 ```
 
 `git submodule update --init public` checks `public/` out **detached** at the recorded commit.
-Before running `deploy.sh`, attach it to the branch: `git -C public switch main`.
+Before running `deploy.sh`, attach it to the branch: `git -C public switch main` (the script
+refuses to deploy a detached checkout).
 
 ### Installing Hugo
 
@@ -163,45 +172,54 @@ delete.
 
 ## Deploy
 
+Deployment is automatic. Every push to `main` triggers
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which:
+
+1. installs **Hugo 0.167.0** (pinned in the workflow) and builds the site into a temporary
+   directory;
+2. clones `mixcas/mixcas.github.io` and mirrors the build into it with `rsync --delete`,
+   keeping the hosting repo's `.git`, `.gitignore`, and `CNAME`;
+3. commits only when the output changed, then pushes `HEAD:main`.
+
+A failed build exits before step 2, so nothing is published. Only one deploy runs at a time
+(`concurrency: group: deploy`), and queued runs wait rather than cancelling each other. Start a
+run manually from the Actions tab (`workflow_dispatch`).
+
+The workflow authenticates with the `DEPLOY_TOKEN` repository secret, a fine-grained personal
+access token with **Contents: write** on `mixcas/mixcas.github.io`. The source repo itself is only
+read (`permissions: contents: read`). If the secret is missing, the deploy job fails without
+publishing. Creating the secret is a one-time repository-owner step.
+
+### Manual fallback
+
+`deploy.sh` performs the same build and publish locally, for offline work or when Actions is
+unavailable:
+
 ```bash
+git -C public switch main   # fresh clones leave public/ detached
 ./deploy.sh                 # commit message: "rebuilding site <date>"
-./deploy.sh "my message"    # commit message: "my message"
+./deploy.sh "my message"    # custom commit message
 ```
 
-Manual equivalent:
+It fails fast (`set -euo pipefail`), refuses to run from a detached `public/`, builds into a
+clean temporary directory with `--cleanDestinationDir`, mirrors the result into `public/` with
+`rsync --delete` (keeping `.git`, `.gitignore`, and `CNAME`), exits successfully without
+committing when the output is unchanged, and otherwise commits and pushes `HEAD:main`.
 
-```bash
-hugo
-cd public
-git add -A
-git commit -m "rebuilding site $(date)"
-git push origin HEAD:main   # `main`, NOT `master` — deploy.sh pushes `main`
-cd ..
-```
-
-> **WARNING:** `hugo` builds into `public/` (Hugo's default `publishDir`) and `deploy.sh` then
-> commits and pushes the whole thing to `mixcas/mixcas.github.io`. Because the committed output is
-> now reproducible, this is safe — but it pushes **whatever is in `public/`**, so build from a
-> clean tree. On fresh clones `public/` is detached and the push silently no-ops; see
-> [Known issues](#known-issues--gotchas).
-
-The parent repo must be pushed separately (`git push origin master`) — `deploy.sh` only touches
-the `public` submodule.
+The parent repo is pushed separately (`git push origin main`) — `deploy.sh` only touches the
+`public` submodule.
 
 ## Known issues & gotchas
 
-1. **`public/` is checked out detached.** `git submodule update --init public` (and any fresh
-   clone) leaves a detached HEAD. `deploy.sh` runs `git push origin main` inside `public/`, which
-   — with no local `main` branch — pushes the *local* `main` ref, not `HEAD`: if that branch is
-   absent the push reports `Everything up-to-date` and **nothing is deployed**, while the local
-   commit is silently discarded. Fix: `git -C public switch main` before deploying, or change the
-   line to `git push origin HEAD:main`.
-2. **`deploy.sh` has no error handling.** No `set -e` and no `git diff --cached` guard: on an
-   unchanged build `git commit` fails with `nothing to commit` (exit 1) but the script continues
-   to push and exits 0, so a failed deploy looks successful.
-3. **The build is reproducible, but only from a clean tree.** `public/` exactly matches
-   `hugo -d <tmpdir>` output as of `bd33ab5`. Stale files in `public/` from an older theme revision
-   would be committed as-is, since `deploy.sh` uses `git add -A` (no `--cleanDestinationDir`).
+1. **`public/` is checked out detached on fresh clones.** `git submodule update --init public`
+   leaves a detached HEAD. `deploy.sh` now checks for this and exits with an error instead of
+   silently pushing nothing. Fix: `git -C public switch main` before deploying.
+2. **Actions deploys need the `DEPLOY_TOKEN` secret.** A fine-grained PAT with Contents: write on
+   `mixcas/mixcas.github.io` must be stored as the `DEPLOY_TOKEN` Actions secret. Until the owner
+   creates it, the deploy job fails without publishing anything.
+3. **A plain `hugo` still writes into `public/`.** Only CI and `deploy.sh` build into a temporary
+   directory; running `hugo` by hand dirties the submodule. Use `hugo -d <tmpdir>` for local
+   builds.
 4. **`baseurl` uses `http://` and is lowercase.** Lowercase is fine (Hugo lowercases config keys
    internally) but is non-idiomatic; `baseURL` with `https://` is correct for a
    Cloudflare-fronted HTTPS site. The emitted `sitemap.xml`, `index.xml`, and `<loc>` values

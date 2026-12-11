@@ -1,23 +1,54 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Manual/offline fallback deploy: build the site and publish it to the
+# mixcas/mixcas.github.io submodule. GitHub Actions is the primary deploy path.
+set -euo pipefail
+
+msg="${1:-rebuilding site $(date)}"
+
 echo -e "\033[0;32mDeploying updates to GitHub...\033[0m"
 
-# Build the project.
-hugo # if using a theme, replace by `hugo -t <yourtheme>`
+cd "$(git rev-parse --show-toplevel)"
 
-# Go To Public folder
+if ! git symbolic-ref -q HEAD >/dev/null; then
+  echo "error: HEAD is detached; check out a branch before deploying" >&2
+  exit 1
+fi
+
+if [ ! -d public/.git ]; then
+  echo "error: public/ is not an initialized submodule; run 'git submodule update --init public'" >&2
+  exit 1
+fi
+
+if ! git -C public symbolic-ref -q HEAD >/dev/null; then
+  echo "error: public/ is in detached HEAD state; run 'git -C public switch main' first" >&2
+  exit 1
+fi
+
+if ! command -v rsync >/dev/null 2>&1; then
+  echo "error: rsync is required" >&2
+  exit 1
+fi
+
+# Build into a clean temporary directory, then mirror it into public/. The
+# rsync excludes keep the hosting repo's own files (.git, .gitignore, CNAME).
+build_dir="$(mktemp -d)"
+trap 'rm -rf "$build_dir"' EXIT
+
+hugo --cleanDestinationDir --destination "$build_dir"
+
+rsync -a --checksum --delete \
+  --exclude=.git \
+  --exclude=.gitignore \
+  --exclude=CNAME \
+  "$build_dir/" public/
+
 cd public
-# Add changes to git.
 git add -A
 
-# Commit changes.
-msg="rebuilding site $(date)"
-if [ $# -eq 1 ]; then
-  msg="$1"
+if git diff --cached --quiet; then
+  echo "Nothing to deploy: build output is unchanged."
+  exit 0
 fi
+
 git commit -m "$msg"
-
-# Push source and build repos.
-git push origin main
-
-# Come Back
-cd ..
+git push origin HEAD:main
