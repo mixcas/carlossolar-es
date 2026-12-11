@@ -134,6 +134,30 @@ ul.posts {
   font-size: 0.6em;
 }
 
+/* LOG INDEX */
+.log-list li {
+  margin: 0.25em 0;
+}
+
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  margin: 2.5em 0 0;
+  font-size: 0.85em;
+}
+
+.pagination a {
+  color: var(--color-yellow);
+}
+
+.pagination a:hover {
+  color: var(--color-orange);
+}
+
+.pagination .older {
+  margin-left: auto;
+}
+
 /* SINGLE */
 .single .post > * {
   max-width: 720px;
