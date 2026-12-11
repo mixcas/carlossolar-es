@@ -7,6 +7,13 @@
     <meta name="description" content="{{ .Site.Params.description }}" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
+    {{- /* The log is hidden until it has at least one published post. This is
+           a section-level conditional so the state self-heals; extend here for
+           per-page robots rules. */}}
+    {{- if and (eq .Kind "section") (eq .Section "log") (not (where .RegularPages "Draft" "ne" true)) }}
+    <meta name="robots" content="noindex" />
+    {{- end }}
+
     <!-- Icons -->
     <link rel="icon" href="/favicon.png" />
     <link rel="apple-touch-icon-precomposed" href="/apple-touch-icon.png" />

@@ -1,0 +1,25 @@
+{{- /* Log section archive: newest first, ten entries per page. The section
+       masthead (partials/masthead.html) is the page heading, so no extra
+       heading and no intro copy is rendered here. */ -}}
+{{- $paginator := .Paginate .RegularPages 10 -}}
+{{ partial "head.html" . }}
+<main class="posts section log-index">
+  <ul class="posts log-list">
+    {{- range $paginator.Pages }}
+    <li>
+      <a href="{{ .RelPermalink }}">{{ .Title }}</a>. <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "02.01.2006" }}</time>
+    </li>
+    {{- end }}
+  </ul>
+  {{- if gt $paginator.TotalPages 1 }}
+  <nav class="pagination" aria-label="Log pages">
+    {{- with $paginator.Prev }}
+    <a class="newer" href="{{ .URL }}">Newer</a>
+    {{- end }}
+    {{- with $paginator.Next }}
+    <a class="older" href="{{ .URL }}">Older</a>
+    {{- end }}
+  </nav>
+  {{- end }}
+</main>
+{{ partial "foot.html" . }}
