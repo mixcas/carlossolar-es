@@ -150,6 +150,30 @@ fails with `Unable to locate config file or config directory`. Keep the clone un
   `config.toml` `[params] description`), or `themes/nightgum/layouts/partials/description.html`
   (the bio paragraphs, which are hard-coded there).
 
+## Log content and Pages CMS authoring
+
+Log posts live in `content/log/` as flat Markdown files with YAML front matter, for example
+`content/log/on-keeping-a-log.md` → `/log/on-keeping-a-log/`. The file name is the URL slug.
+`content/log/_index.md` is the section index (title and feed title only); it is not a post and
+is excluded from the CMS.
+
+Authoring happens in the hosted [Pages CMS](https://app.pagescms.org) editor, configured by
+[`.pages.yml`](.pages.yml):
+
+- **Collection:** *Log* — lists drafts and published posts; the section index is hidden.
+- **Fields:** `title` (required), `date` (required, stored as `YYYY-MM-DD`), `description`
+  (required), `lang` (`en` or `es`, defaults to `en`), `cover` (optional image), `draft`
+  (defaults to `true`), `body` (rich text; Hugo shortcodes are preserved).
+- **File names:** new posts are named from the title slug (`{primary}.md`), so renaming a
+  title never changes a URL.
+- **Media:** uploads go to `static/images/` and are saved as `/images/<name>`, URL-safe and
+  limited to `jpg`, `jpeg`, `png`, `webp`, `avif` up to 5 MB. The `cover` field and images
+  inserted in the body use the same library.
+
+Publishing is an explicit step: turn `draft` off and save. The site owner must sign in to
+Pages CMS with GitHub and install its GitHub App on `mixcas/carlossolar-es` before the hosted
+UI is available.
+
 ## Build
 
 ```bash
