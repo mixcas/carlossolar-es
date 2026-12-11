@@ -76,8 +76,17 @@ a {
 }
 
 pre {
-  padding-left: 45px;
-  font-size: 0.8em;
+  margin: 1.5em 0;
+  padding: 1em 1.25em;
+  overflow-x: auto;
+  font-size: 0.75em;
+  line-height: 1.5;
+  color: #e8ded4;
+  background: #0f0b09;
+  border: 1px solid #2a1a10;
+  border-left: 3px solid var(--color-orange);
+  border-radius: 2px;
+  tab-size: 2;
 }
 
 time {
@@ -130,10 +139,238 @@ ul.posts {
   max-width: 720px;
 }
 
-.single .post pre {
-  max-width: 1000px;
-  word-break: break-word;
-  background: var(--color-white);
-  color: var(--color-black);
-  padding: 15px;
+.post h1 {
+  line-height: 1.25;
+  margin-bottom: 0.75em;
+}
+
+.post h1 time {
+  font-size: 0.65em;
+  white-space: nowrap;
+}
+
+/* Optional cover, rendered between the heading and the body. No element is
+   emitted when a post has no cover, so there is no empty gap to hide. */
+.post-cover {
+  margin: 0 0 2em;
+}
+
+.post-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* PROSE */
+/* Compact reading styles for post bodies only; the home page and the shared
+   bio keep their existing look. */
+.post-body > :first-child {
+  margin-top: 0;
+}
+
+.post-body p {
+  margin: 1em 0;
+}
+
+.post-body h2,
+.post-body h3,
+.post-body h4 {
+  color: var(--color-orange);
+  font-weight: normal;
+  line-height: 1.2;
+  margin: 2em 0 0.6em;
+}
+
+.post-body h2 {
+  font-size: 1.4em;
+}
+
+.post-body h3 {
+  font-size: 1.2em;
+}
+
+.post-body h4 {
+  font-size: 1.05em;
+  letter-spacing: 0.02em;
+}
+
+.post-body ul,
+.post-body ol {
+  margin: 1em 0;
+  padding-left: 1.4em;
+}
+
+.post-body li {
+  margin: 0.35em 0;
+}
+
+.post-body li::marker {
+  color: var(--color-orange);
+}
+
+.post-body blockquote {
+  margin: 1.5em 0;
+  padding: 0.25em 0 0.25em 1em;
+  color: #d8ccc2;
+  border-left: 3px solid var(--color-orange);
+  font-style: italic;
+}
+
+.post-body blockquote p {
+  margin: 0.5em 0;
+}
+
+.post-body code {
+  padding: 0.1em 0.3em;
+  color: var(--color-yellow);
+  background: #1a120d;
+  border: 1px solid #332216;
+  border-radius: 2px;
+  font-size: 0.8em;
+}
+
+.post-body pre code {
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font-size: 1em;
+}
+
+.post-body table {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  margin: 1.5em 0;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.85em;
+}
+
+.post-body th,
+.post-body td {
+  padding: 0.4em 0.7em;
+  text-align: left;
+  border: 1px solid #3a281c;
+}
+
+.post-body th {
+  color: var(--color-orange);
+  font-weight: normal;
+}
+
+.post-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5em 0;
+}
+
+.post-body hr,
+.post-rule {
+  max-width: 720px;
+  margin: 2em 0;
+  border: 0;
+  border-top: 1px solid #3a281c;
+}
+
+/* Prev/next area: date-ordered, rendered only when a neighbour exists. */
+.post-nav {
+  display: flex;
+  gap: 1em;
+  justify-content: space-between;
+  margin: 2.5em 0 0;
+  font-size: 0.85em;
+}
+
+.post-nav a {
+  color: var(--color-yellow);
+}
+
+.post-nav a:hover {
+  color: var(--color-orange);
+}
+
+.post-nav .older {
+  margin-left: auto;
+}
+
+/* CHROMA */
+/* Class-based highlighting (config.toml: noClasses = false). Warm tokens on a
+   near-black surface, kept close to the site's orange/yellow accents. */
+.chroma {
+  color: #e8ded4;
+  background-color: #0f0b09;
+}
+
+.chroma .c,
+.chroma .ch,
+.chroma .cm,
+.chroma .c1,
+.chroma .cs,
+.chroma .cp,
+.chroma .cpf {
+  color: #7d6a5d;
+  font-style: italic;
+}
+
+.chroma .k,
+.chroma .kc,
+.chroma .kd,
+.chroma .kn,
+.chroma .kp,
+.chroma .kr,
+.chroma .kt {
+  color: var(--color-orange);
+  font-weight: bold;
+}
+
+.chroma .s,
+.chroma .sa,
+.chroma .sb,
+.chroma .sc,
+.chroma .dl,
+.chroma .sd,
+.chroma .s1,
+.chroma .s2,
+.chroma .se,
+.chroma .sh,
+.chroma .si,
+.chroma .sx,
+.chroma .sr,
+.chroma .ss {
+  color: var(--color-yellow);
+}
+
+.chroma .m,
+.chroma .mb,
+.chroma .mf,
+.chroma .mh,
+.chroma .mi,
+.chroma .il,
+.chroma .mo {
+  color: #ffb86c;
+}
+
+.chroma .nf,
+.chroma .fm {
+  color: #ffb86c;
+}
+
+.chroma .nb,
+.chroma .bp {
+  color: #9ecbff;
+}
+
+.chroma .o,
+.chroma .ow {
+  color: #ff9d5c;
+}
+
+.chroma .p {
+  color: #cbbfb5;
+}
+
+.chroma .err {
+  color: #ff5f5f;
 }

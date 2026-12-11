@@ -5,3 +5,10 @@ theme = "nightgum"
 [params]
   description = "웹 프론트엔드 소프트웨어 엔지니어"
   author.name = "Carlos Solares"
+
+# Syntax highlighting. Class-based Chroma markup so style.css can tune the
+# tokens to the site's black/orange palette instead of relying on a stock theme.
+[markup.highlight]
+  noClasses = false
+  style = "monokai"
+  lineNumbersInTable = false
