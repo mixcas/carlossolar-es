@@ -15,11 +15,4 @@
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
-    <header class="section">
-      <h1><a href="/">{{ .Site.Title }}</a></h1>
-      {{ with .Site.Params.description }}
-      <h2>{{ . | safeHTML }}</h2>
-      {{end}}
-    </header>
-  </body>
-</html>
+    {{ partial "masthead.html" . }}

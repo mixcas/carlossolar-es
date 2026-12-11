@@ -1,0 +1,17 @@
+{{- /* Page masthead. Kept as a partial so the log section (and later the log
+       index / home work) can extend it without copying the <header> markup.
+
+       Log pages (the section page and its posts) use "Carlos Solares.log" and
+       link back to /log/; every other page keeps the existing home masthead and
+       its [params] subtitle. */ -}}
+{{- $isLog := eq .Section "log" -}}
+<header class="section">
+  {{- if $isLog }}
+  <h1><a href="{{ "/log/" | relURL }}">{{ site.Title }}.log</a></h1>
+  {{- else }}
+  <h1><a href="{{ "/" | relURL }}">{{ site.Title }}</a></h1>
+  {{- with site.Params.description }}
+  <h2>{{ . | safeHTML }}</h2>
+  {{- end }}
+  {{- end }}
+</header>

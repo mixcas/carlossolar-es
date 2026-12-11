@@ -1,0 +1,3 @@
+---
+title: "Carlos Solares.log"
+---
