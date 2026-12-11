@@ -13,6 +13,16 @@
     <a href="https://www.videate.io/" target="_blank">Videate</a>.<br />You can
     find me on <a href="https://github.com/mixcas" target="_blank">Github</a>.
   </p>
+  {{- /* Entry point to the log. Hidden until the section has at least one
+         published post, so the only committed draft leaves the bio untouched;
+         it appears on its own when the first post is published. */}}
+  {{- $publishedLogPosts := where (where site.RegularPages "Section" "log") "Draft" "ne" true }}
+  {{- with $publishedLogPosts }}
+  <p>
+    I try to keep a <a href="{{ "/log/" | relURL }}">log</a> but life is
+    sometimes tough.
+  </p>
+  {{- end }}
   <p>
     My public CV is
     <a
