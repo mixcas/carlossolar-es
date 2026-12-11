@@ -1,0 +1,48 @@
+# Pages CMS configuration — https://pagescms.org/docs/configuration/
+# Authors the log posts only. The section index (content/log/_index.md) is
+# intentionally excluded: it holds the section and feed title, not an entry.
+
+media:
+  input: static/images
+  output: /images
+  rename: safe
+  extensions: [jpg, jpeg, png, webp, avif]
+  maxsize: 5MB
+
+content:
+  - name: log
+    label: Log
+    type: collection
+    path: content/log
+    exclude: [_index.md]
+    filename: '{primary}.md'
+    format: yaml-frontmatter
+    fields:
+      - name: title
+        type: string
+        required: true
+      - name: date
+        type: date
+        required: true
+      - name: description
+        type: text
+        required: true
+      - name: lang
+        type: select
+        default: en
+        options:
+          values: [en, es]
+      - name: cover
+        type: image
+      - name: draft
+        type: boolean
+        default: true
+      - name: body
+        type: rich-text
+        options:
+          preserve:
+            - hugo-shortcodes
+
+settings:
+  content:
+    merge: true
