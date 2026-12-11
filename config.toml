@@ -1,5 +1,5 @@
-baseurl = "http://carlossolar.es/"
-locale = "es-MX"
+baseURL = "https://carlossolar.es/"
+locale = "en"
 title = "Carlos Solares"
 theme = "nightgum"
 [params]
