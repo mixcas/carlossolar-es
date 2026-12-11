@@ -1,9 +1,32 @@
 {{ partial "head.html" . }}
 <main class="single section">
   <article class="post">
-    <h1><a href="{{ .Permalink }}" title="{{ .Title }}">{{ .Title }}</a></h1>
-    {{ .Content }}
-    <p><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 02, 2006" }}</time></p>
+    <h1><a href="{{ .RelPermalink }}" title="{{ .Title }}">{{ .Title }}</a>. <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "02.01.2006" }}</time></h1>
+    {{- /* Optional cover. Pages CMS writes root-relative paths (/images/…). */}}
+    {{- with .Params.cover }}
+    <figure class="post-cover">
+      <img src="{{ . }}" alt="{{ $.Title }}" loading="lazy" />
+    </figure>
+    {{- end }}
+    <div class="post-body content">
+      {{ .Content }}
+    </div>
+    {{- /* Date-ordered navigation: Prev is newer, Next is older in Hugo's
+           default (newest-first) section order. Hide the whole area when the
+           post is alone. */}}
+    {{- $newer := .PrevInSection }}
+    {{- $older := .NextInSection }}
+    {{- if or $newer $older }}
+    <nav class="post-nav" aria-label="Log entries">
+      {{- with $newer }}
+      <a class="newer" href="{{ .RelPermalink }}">← Newer</a>
+      {{- end }}
+      {{- with $older }}
+      <a class="older" href="{{ .RelPermalink }}">Older →</a>
+      {{- end }}
+    </nav>
+    {{- end }}
+    <hr class="post-rule" />
   </article>
 </main>
 {{ partial "description.html" . }}
