@@ -47,13 +47,15 @@ summary {
 :root {
   --color-yellow: #f9dd72;
   --color-blue: #26adff;
+  --color-blue-soft: #8fc9e8;
   --color-black: #0f0d0c;
-  --color-white: #ffffff;
+  --color-white: #f2ece4;
   --color-orange: #ff8c00;
   /* Reused prose surfaces/ink so the rules below stay in sync. */
-  --color-prose-surface: #0f0b09;
+  --color-prose-surface: #241b14;
   --color-prose-ink: #e8ded4;
-  --color-rule: #3a281c;
+  --color-rule: #2b231d;
+  --color-rule-strong: #4a382a;
 }
 
 /* Fonts */
@@ -87,7 +89,7 @@ pre {
   line-height: 1.5;
   color: var(--color-prose-ink);
   background: var(--color-prose-surface);
-  border: 1px solid #2a1a10;
+  border: 1px solid var(--color-rule);
   border-left: 3px solid var(--color-orange);
   border-radius: 2px;
   tab-size: 2;
@@ -108,14 +110,14 @@ time {
 
 h1 a {
   background: var(--color-orange);
-  color: var(--color-yellow);
+  color: var(--color-black);
   padding: 0.1em;
 }
 
 .content a,
 .log-list a {
   background: var(--color-blue);
-  color: var(--color-yellow);
+  color: var(--color-black);
   padding: 0.1em;
 }
 
@@ -158,12 +160,12 @@ ul.log-list {
 
 .pagination a,
 .post-nav a {
-  color: var(--color-yellow);
+  color: var(--color-blue);
 }
 
 .pagination a:hover,
 .post-nav a:hover {
-  color: var(--color-orange);
+  color: var(--color-blue-soft);
 }
 
 .pagination .older,
@@ -183,8 +185,14 @@ ul.log-list {
 
 .post h1 a {
   background: var(--color-blue);
-  color: var(--color-yellow);
+  color: var(--color-black);
   padding: 0.1em;
+}
+
+.content a:hover,
+.log-list a:hover,
+.post h1 a:hover {
+  background: var(--color-blue-soft);
 }
 
 .post h1 time {
@@ -266,8 +274,8 @@ ul.log-list {
 .post-body code {
   padding: 0.1em 0.3em;
   color: var(--color-yellow);
-  background: #1a120d;
-  border: 1px solid #332216;
+  background: var(--color-prose-surface);
+  border: 1px solid var(--color-rule);
   border-radius: 2px;
   font-size: 0.8em;
 }
@@ -314,7 +322,7 @@ ul.log-list {
   max-width: 720px;
   margin: 2em 0;
   border: 0;
-  border-top: 1px solid var(--color-rule);
+  border-top: 1px solid var(--color-rule-strong);
 }
 
 /* Prev/next area: date-ordered, rendered only when a neighbour exists. */
