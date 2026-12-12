@@ -47,7 +47,7 @@ summary {
 :root {
   --color-yellow: #f9dd72;
   --color-blue: #26adff;
-  --color-black: #060404;
+  --color-black: #0f0d0c;
   --color-white: #ffffff;
   --color-orange: #ff8c00;
   /* Reused prose surfaces/ink so the rules below stay in sync. */
@@ -112,7 +112,8 @@ h1 a {
   padding: 0.1em;
 }
 
-.content a {
+.content a,
+.log-list a {
   background: var(--color-blue);
   color: var(--color-yellow);
   padding: 0.1em;
@@ -139,7 +140,12 @@ ul.posts {
 }
 
 /* LOG INDEX */
+ul.log-list {
+  padding-left: 1.2em;
+}
+
 .log-list li {
+  list-style: disc;
   margin: 0.25em 0;
 }
 
@@ -173,6 +179,12 @@ ul.posts {
 .post h1 {
   line-height: 1.25;
   margin-bottom: 0.75em;
+}
+
+.post h1 a {
+  background: var(--color-blue);
+  color: var(--color-yellow);
+  padding: 0.1em;
 }
 
 .post h1 time {

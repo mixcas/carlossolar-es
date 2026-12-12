@@ -1,7 +1,7 @@
 {{ partial "head.html" . }}
 <main class="single section">
   <article class="post">
-    <h1><a href="{{ .RelPermalink }}" title="{{ .Title }}">{{ .Title }}</a>. <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "02.01.2006" }}</time></h1>
+    <h1><a href="{{ .RelPermalink }}" title="{{ .Title }}">{{ .Title }}</a> · <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "02.01.2006" }}</time></h1>
     {{- /* Optional cover. Pages CMS writes root-relative paths (/images/…);
            absURL keeps the visible image and og:image on the same absolute
            URL. */}}
