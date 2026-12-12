@@ -93,7 +93,7 @@
     <link rel="apple-touch-icon-precomposed" href="/apple-touch-icon.png" />
 
     <!-- Style & Font -->
-    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/style.css?v={{ readFile "themes/nightgum/static/style.css" | md5 }}" />
   </head>
   <body>
     {{ partial "masthead.html" . }}
