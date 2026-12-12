@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "modular-scale-typography": {
+      "commit": "639cdf6f70f696524224a8bceaa71ca34ed421ec",
+      "computedHash": "9b12a6fe5ac2675bf5905ad3168bdccc10c2ca818ddaf6f5af4c547165538923",
+      "skillPath": "skills/modular-scale-typography/SKILL.md",
+      "source": "dembrandt/dembrandt-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
